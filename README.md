@@ -1,46 +1,97 @@
-# Day 04 — Random Forest Churn Predictor 🌲
+# Day 04 (Rewrite) — Random Forest Churn Predictor, in JavaScript
 
-Day 3 ke Logistic Regression ke baad, ab wahi 300 telecom customers par Random Forest — kya 100 decision trees ka ensemble churn prediction mein Logistic Regression se behtar karta hai?
+The Day 4 project, rebuilt from scratch in plain HTML, CSS and JavaScript — no Python
+anywhere. The same 300 telecom customers, the same question: does a random forest
+predict churn better than logistic regression?
 
-## Kya karta hai
-- Day 3 wala hi data load karta hai (tenure, monthly charges, contract, internet service, tech support, senior citizen)
-- Fair comparison ke liye Day 3 wali hi train/test split use karta hai — stratified 80/20, `random_state=42`, to dono models ko wahi 60 test customers mile
-- `RandomForestClassifier` (100 trees) train karta hai aur test data par check karta hai
-- Accuracy, Precision, Recall aur F1-score batata hai — aur Day 3 ke Logistic Regression se seedha compare karta hai
-- Feature importances batata hai — kaunsa feature churn predict karne mein sabse zyada kaam aaya
-- Ek naye customer ke churn hone ki probability predict karta hai
-- 2 charts banata hai: Feature Importances aur Model Comparison
+## What it does
 
-## Results (tested)
-- **Accuracy: 61.7%** — 60 test customers mein se 37 sahi predict kiye (Day 3: 70%, 42 sahi)
-- **Precision: 0.57 | Recall: 0.71 | F1-score: 0.63** (Day 3: 0.67 | 0.71 | 0.69)
-- **Surprise result:** Random Forest Logistic Regression se behtar nahi raha! Accuracy 8.3 points kam, F1 0.06 kam — sirf Recall barabar raha (0.71 vs 0.71)
-- **Sabse important feature: monthly_charges (37.9%)**, uske baad tenure_months (36.0%) — dono milke 74% importance
-- **Example:** 6-month, month-to-month, fiber, no tech support, ₹85/month wala customer → **98% churn probability** (Day 3 Logistic Regression ne 75% kaha tha)
+- Loads the same data as the original (tenure, monthly charges, contract, internet
+  service, tech support, senior citizen) — embedded in `data.js`, with the original
+  CSV kept in `data/customers.csv`
+- Uses the same split method as the original — stratified 80/20, seed 42, so both
+  models are tested on the same 60 customers
+- Trains a **random forest implemented from scratch in JavaScript**: 40 bagged
+  decision trees, each trained on a bootstrap sample, random feature subsets at
+  every split, Gini impurity, majority vote
+- Trains a **logistic regression from scratch** (gradient descent on standardised
+  features) for the same head-to-head comparison as the original
+- Reports accuracy, precision, recall and F1 for both models, plus feature
+  importances, and draws two SVG charts: model comparison and feature importances
+- Predicts the churn probability of a new customer
+
+## How to run
+
+No install, no server, no build step. Open `index.html` in any modern browser —
+training runs in the page in well under a second.
+
+To regenerate `predictions.csv` and `results.txt` with the exact same code
+(requires Node.js, for verification only — the page itself needs nothing):
+
+```bash
+node -e "const fs=require('fs');const m=require('./script.js');const r=m.runAll();fs.writeFileSync('predictions.csv',r.predictionsCsv);fs.writeFileSync('results.txt',m.resultsText(r));"
+```
+
+## Results (this run)
+
+- **Random Forest — Accuracy: 56.7%** — 34 of 60 test customers predicted correctly
+- **Precision: 0.533 | Recall: 0.571 | F1-score: 0.552**
+- **Logistic Regression — Accuracy: 68.3%** — 41 of 60 test customers predicted correctly
+- **Precision: 0.655 | Recall: 0.679 | F1-score: 0.667**
+- **Most important feature: monthly_charges (38.5%)**, followed by tenure_months
+  (30.2%) — together they account for 68.7% of the importance
+- **Example:** a 6-month, month-to-month, fiber customer with no tech support,
+  paying ₹85/month → **85% churn probability** from the Random Forest
+  (Logistic Regression: 85%)
 
 ## Model comparison (test set, 60 customers)
 
-| Metric | Logistic Regression (Day 3) | Random Forest (Day 4) | Difference |
+| Metric | Logistic Regression | Random Forest | Difference |
 | --- | --- | --- | --- |
-| Accuracy | 0.70 | 0.62 | −0.08 |
-| Precision | 0.67 | 0.57 | −0.10 |
-| Recall | 0.71 | 0.71 | 0.00 |
-| F1-score | 0.69 | 0.63 | −0.06 |
+| Accuracy | 0.683 | 0.567 | −0.117 |
+| Precision | 0.655 | 0.533 | −0.122 |
+| Recall | 0.679 | 0.571 | −0.107 |
+| F1-score | 0.667 | 0.552 | −0.115 |
 
-## Run karo
-```bash
-pip install -r requirements.txt
-python random_forest_churn_predictor.py
-```
+## How these numbers compare with the original (Python / scikit-learn)
+
+The original Day 4 run gave Random Forest 61.7% accuracy and F1 0.63, against
+Logistic Regression's 70% and 0.69. The conclusion is the same here — **the Random
+Forest lost again** — but the numbers differ. Three honest reasons:
+
+1. **A different test set.** The split method is the same (stratified 80/20, seed 42),
+   but the random-number generator is a small JavaScript PRNG, not scikit-learn's,
+   so the exact 60 test customers differ from the original run.
+2. **A smaller forest.** The original used 100 trees with no depth limit. This version
+   uses 40 trees and a max depth of 8, so it trains instantly in a browser. On a
+   test set of only 60 customers, small changes matter a lot: trying 25–100 trees
+   and depths 6–20 moved the Random Forest accuracy between 56.7% and 68.3%,
+   so the gap to the original is mostly small-sample noise, not a different finding.
+3. **A reimplemented logistic regression.** The original used scikit-learn's solver;
+   this version uses plain gradient descent (2,000 iterations, standardised features),
+   which lands close to the original — 68.3% vs 70% accuracy, F1 0.667 vs 0.69 —
+   but not identical.
 
 ## Output
-- `feature_importances.png` — kaunsa feature sabse zyada matter karta hai
-- `model_comparison.png` — Logistic Regression vs Random Forest, side by side
-- `predictions.csv` — test customers ki actual aur predicted churn, churn probability ke saath
 
-## Seekha kya
-- Random Forest ek ensemble hai — 100 decision trees, har tree data ka alag random hissa dekhta hai, aakhir mein majority vote
-- Trees ko feature scaling ki zaroorat nahi hoti (Logistic Regression mein `StandardScaler` lagta tha)
-- Feature importances se pata chalta hai model kis par bharosa kar raha hai — yahan monthly charges aur tenure sabse upar
-- Zyada complex model hamesha behtar nahi hota — chhote dataset (300 rows) par simple Logistic Regression jeet gaya
-- Negative result bhi result hai: model compare karna hi asli data science hai, sirf accuracy badhana nahi
+- `index.html` + `style.css` + `script.js` + `data.js` — the app
+- `data/customers.csv` — the original data file
+- `predictions.csv` — actual and predicted churn for the 60 test customers, with
+  churn probability (also downloadable from the page)
+- `results.txt` — the metrics this run produced
+
+## What I learned
+
+- A random forest can be built from scratch: bagging, random feature subsets and
+  Gini impurity are each only a few lines of code once the tree recursion is in place
+- Trees do not need feature scaling, but logistic regression does — the same lesson
+  as the original, now visible in the code instead of hidden inside a library
+- A more complex model is not always better — on 300 customers the simpler logistic
+  regression won again, by an even wider margin this time
+- Small test sets are noisy: with only 60 test customers, one customer is worth 1.7
+  accuracy points, so a few borderline customers can swing the result
+- Rewriting a project in another language is a good test of whether I understood it:
+  the library calls are gone, so every step — encoding, splitting, training,
+  scoring — has to be written out
+
+Day 4 of my daily projects — same project, new stack: JavaScript in the browser.

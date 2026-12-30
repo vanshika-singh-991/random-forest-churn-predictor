@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Forest Churn Predictor — JavaScript Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Random Forest Churn Predictor</h1>
+    <p class="subtitle">Day 04, rewritten in plain JavaScript — no Python, no libraries, no build step.
+      The same 300 telecom customers, the same head-to-head question: does a random
+      forest beat logistic regression?</p>
+    <p class="meta" id="dataset">Loading…</p>
+  </header>
+
+  <section class="cards">
+    <article class="card rf">
+      <h2>Random Forest</h2>
+      <p class="big" id="rf-accuracy">—</p>
+      <p class="metric">Accuracy · F1 <strong id="rf-f1">—</strong></p>
+      <p class="detail" id="rf-detail"></p>
+      <p class="note">40 bagged decision trees, max depth 8, Gini impurity, majority vote.</p>
+    </article>
+    <article class="card lr">
+      <h2>Logistic Regression</h2>
+      <p class="big" id="lr-accuracy">—</p>
+      <p class="metric">Accuracy · F1 <strong id="lr-f1">—</strong></p>
+      <p class="detail" id="lr-detail"></p>
+      <p class="note">Gradient descent on standardised features, 2,000 iterations.</p>
+    </article>
+  </section>
+
+  <p class="verdict" id="verdict"></p>
+
+  <section>
+    <h2>Model comparison</h2>
+    <div class="chart" id="chart-comparison"></div>
+    <div id="comparison-table"></div>
+  </section>
+
+  <section>
+    <h2>Feature importances</h2>
+    <p><strong>Most important feature:</strong> <span id="top-feature">—</span></p>
+    <div class="chart" id="chart-importances"></div>
+    <div id="importance-list"></div>
+  </section>
+
+  <section>
+    <h2>Example customer</h2>
+    <p id="example">—</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Data:</strong> 300 telecom customers — tenure, monthly charges, contract type,
+        internet service, tech support, senior citizen. Target: churned or stayed.</li>
+      <li><strong>Split:</strong> stratified 80/20, seed 42 — 240 train, 60 test. The same
+        method as the original project; the exact test customers differ because this
+        version uses a JavaScript random-number generator instead of scikit-learn's.</li>
+      <li><strong>Random forest:</strong> each of the 40 trees is trained on a bootstrap sample
+        (240 rows drawn with replacement). At every split, 3 random features are tried
+        and the split with the lowest weighted Gini impurity wins. The forest's
+        prediction is the average churn probability across its trees.</li>
+      <li><strong>Logistic regression:</strong> trained from scratch by gradient descent on
+        standardised features, so the comparison is a fair fight on the same data.</li>
+      <li><strong>Everything runs in your browser</strong> when you open this page — training
+        takes well under a second. No server, no install, no data leaves your computer.</li>
+    </ul>
+    <p><button id="download" type="button">Download predictions.csv</button>
+      <span class="note">Random Forest predictions for the 60 test customers (actual, predicted, churn probability).</span></p>
+  </section>
+
+  <footer>
+    <p>Day 04 of one small project every day — rewritten from Python/scikit-learn into
+      plain HTML, CSS and JavaScript. See <a href="README.md">README.md</a> for the full
+      results and how they compare with the original.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

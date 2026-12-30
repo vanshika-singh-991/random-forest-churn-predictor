@@ -1,0 +1,26 @@
+Day 04 (rewrite) — Random Forest Churn Predictor (JavaScript)
+==============================================================
+Dataset: 300 telecom customers, 46.3% churn rate
+Split: stratified 80/20, seed 42 (Train 240 / Test 60)
+Random forest: 40 trees, max depth 8, max_features = sqrt(8) = 3, seed 42
+Logistic regression: gradient descent, 2000 iterations, standardised features
+
+Random Forest — Accuracy: 0.567 | Precision: 0.533 | Recall: 0.571 | F1: 0.552
+  Correct: 34 of 60 test customers (TP 16, TN 18, FP 14, FN 12)
+Logistic Regression — Accuracy: 0.683 | Precision: 0.655 | Recall: 0.679 | F1: 0.667
+  Correct: 41 of 60 test customers (TP 19, TN 22, FP 10, FN 9)
+
+Feature importances (Random Forest, mean decrease in Gini impurity):
+  monthly_charges: 38.5%
+  tenure_months: 30.2%
+  contract_One year: 8.2%
+  tech_support_Yes: 5.6%
+  senior_citizen: 5.4%
+  internet_service_Fiber optic: 4.6%
+  contract_Two year: 4.0%
+  internet_service_No: 3.5%
+
+Most important feature: monthly_charges (38.5%)
+Example customer (6-month, month-to-month, fiber, no tech support, Rs 85/month):
+  Random Forest churn probability: 85%
+  Logistic Regression churn probability: 85%
